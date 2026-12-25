@@ -1,0 +1,98 @@
+# series
+#
+# One file per club and series, and THE PATH IS THE IDENTITY: this file is filed
+# under clubs/myc.org.au/ and named series, so its club is "myc.org.au" and its series is "series".
+# Nothing here is resolved from any other file, so it can be read, diffed and
+# handed to another club whole.
+
+name: Sprint Series
+datum: WGS84
+
+# Detection tuning for this series. Every number is a default set against data
+# that does not exist yet — they are configuration so they can be tuned against
+# real logged tracks from these waters rather than argued about.
+defaults:
+  confirmFixes: 3          # N in the 3-and-3 rule
+  accuracyBandM: null      # fixed half-width, or null to use each fix's accuracy
+  qc:
+    minSatellites: 4       # receiver-metadata pre-filter: necessary, not sufficient
+    maxAccuracyM: 25
+    maxSpeedKn: 40         # the kinematic gate — the primary defence against flyers
+
+# ---------------------------------------------------------------------------------
+# Points. Surveyed once and referred to by id, so a correction is one edit and two
+# lines that meet at a mark stay together.
+# ---------------------------------------------------------------------------------
+points:
+
+# ---------------------------------------------------------------------------------
+# Lines. Two ends, named port and starboard: a FORWARD crossing leaves the port end
+# to port and the starboard end to starboard, and a REVERSE crossing does the
+# opposite. The names are relative to a forward crossing, so a line crossed both
+# ways is forward once and reverse once.
+#
+# An end with `infinite: true` is a BEARING, NOT A PLACE: the line runs out through
+# that point and keeps going, so the point says which way the line goes and not
+# where it stops. That is why only a finite end can be missed.
+# ---------------------------------------------------------------------------------
+lines:
+  leeward:
+    name: Leeward line
+    port:      {latitude: -33.818613, longitude: 151.278290}
+    starboard: {latitude: -33.819826, longitude: 151.276813}
+    notes: >
+      Start, mark 2 and finish. One line, three crossings.
+  windward:
+    name: Windward line
+    port:      {latitude: -33.823545, longitude: 151.283970}
+    starboard: {latitude: -33.824641, longitude: 151.282600}
+  gate-left:
+    name: Windward gate, left
+    port:      {latitude: -33.819682, longitude: 151.279310, infinite: true}
+    starboard: {latitude: -33.820266, longitude: 151.279997}
+  gate-right:
+    name: Windward gate, right
+    port:      {latitude: -33.821227, longitude: 151.278853}
+    starboard: {latitude: -33.820643, longitude: 151.278145, infinite: true}
+
+# ---------------------------------------------------------------------------------
+# Courses. A sequence of steps; THE FIRST STEP IS THE START AND THE LAST IS THE
+# FINISH, so there are no roles to write down and nothing that can disagree with the
+# order. The letters on a course diagram (S, 1, 2, … F) are derived from position.
+#
+# A course with several designs writes them under `variants:`; one with a single
+# design writes its `sequence:` directly.
+# ---------------------------------------------------------------------------------
+courses:
+  course-1:
+    variants:
+      20260930-race-1:
+        name: 2 Laps
+        sequence:
+          - {line: leeward, cross: forward}
+          - {line: windward, cross: forward}
+          - gate:
+                - {line: gate-left, cross: forward}
+                - {line: gate-right, cross: forward}
+            notes: >
+              Either side.
+          - {line: windward, cross: forward}
+          - {line: leeward, cross: reverse}
+
+races:
+  20261001-race-4:
+    name: Race 4
+    date: 2026-10-01
+    format: fleet
+    startType: scratch
+    public: true
+    divisions:
+      open: {course: course-1, start: "15:00"}
+  20261002-race-1:
+    name: Race 1
+    date: 2026-10-02
+    format: fleet
+    startType: scratch
+    public: true
+    divisions:
+      open: {course: course-1, start: "10:55"}

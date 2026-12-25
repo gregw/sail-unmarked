@@ -1,0 +1,77 @@
+# series
+#
+# One file per club and series, and THE PATH IS THE IDENTITY: this file is filed
+# under clubs/myc.org.au/ and named series, so its club is "myc.org.au" and its series is "series".
+# Nothing here is resolved from any other file, so it can be read, diffed and
+# handed to another club whole.
+
+name: Demo Series
+datum: WGS84
+
+# Detection tuning for this series. Every number is a default set against data
+# that does not exist yet — they are configuration so they can be tuned against
+# real logged tracks from these waters rather than argued about.
+defaults:
+  confirmFixes: 3          # N in the 3-and-3 rule
+  accuracyBandM: null      # how far over one far-side fix must be, or null for half its accuracy
+  qc:
+    minSatellites: 4       # receiver-metadata pre-filter: necessary, not sufficient
+    maxAccuracyM: 25
+    maxSpeedKn: 40         # the kinematic gate — the primary defence against flyers
+
+# ---------------------------------------------------------------------------------
+# Points. Surveyed once and referred to by id, so a correction is one edit and two
+# lines that meet at a mark stay together.
+# ---------------------------------------------------------------------------------
+points:
+
+# ---------------------------------------------------------------------------------
+# Lines. Two ends, named port and starboard: a FORWARD crossing leaves the port end
+# to port and the starboard end to starboard, and a REVERSE crossing does the
+# opposite. The names are relative to a forward crossing, so a line crossed both
+# ways is forward once and reverse once.
+#
+# An end with `infinite: true` is a BEARING, NOT A PLACE: the line runs out through
+# that point and keeps going, so the point says which way the line goes and not
+# where it stops. That is why only a finite end can be missed.
+# ---------------------------------------------------------------------------------
+lines:
+  leeward:
+    name: Leeward line
+    port:      {latitude: -33.824461, longitude: 151.274826}
+    starboard: {latitude: -33.824452, longitude: 151.276875}
+    notes: >
+      Start, mark 2 and finish. One line, three crossings.
+  windward:
+    name: Windward line
+    port:      {latitude: -33.817670, longitude: 151.275006}
+    starboard: {latitude: -33.817706, longitude: 151.276926}
+  wing:
+    port:      {latitude: -33.822413, longitude: 151.280753}
+    starboard: {latitude: -33.820437, longitude: 151.280739}
+
+# ---------------------------------------------------------------------------------
+# Courses. A sequence of steps; THE FIRST STEP IS THE START AND THE LAST IS THE
+# FINISH, so there are no roles to write down and nothing that can disagree with the
+# order. The letters on a course diagram (S, 1, 2, … F) are derived from position.
+#
+# A course with several designs writes them under `variants:`; one with a single
+# design writes its `sequence:` directly.
+# ---------------------------------------------------------------------------------
+courses:
+  demo:
+    public: true
+    variants:
+      20261006-race-1:
+        name: Two laps
+        sequence:
+          - {line: leeward, cross: forward}
+          - {line: windward, cross: forward}
+          - {line: leeward, cross: reverse}
+          - {line: windward, cross: forward}
+          - {line: leeward, cross: reverse}
+          - {line: wing, cross: reverse}
+          - {line: windward, cross: forward}
+          - {line: leeward, cross: reverse}
+
+races: {}

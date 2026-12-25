@@ -14,13 +14,7 @@
 #      when real marks arrive, a gate with a virtual line one side and a buoy the
 #      other is just a list with one of each in it.
 #
-#   3. A HANDICAP BY DISTANCE. The `windward-track` line has a width, which makes it a
-#      track rather than a line to cross: every boat is given its own line that wide,
-#      placed along the track by its TCF, so the fleet starts and finishes together and
-#      the first boat home wins on handicap.
-#
-# The positions here were placed on a chart in the editor for demonstration; none is a
-# survey.
+# No coordinates are asserted here either. See the test fixtures for a populated one.
 
 name: Windward/leeward (shape demonstration)
 datum: WGS84
@@ -46,22 +40,15 @@ lines:
     name: Windward gate, right
     port:      {latitude: -33.821766, longitude: 151.274488}
     starboard: {latitude: -33.822593, longitude: 151.274509, infinite: true}
-  windward-track:
-    name: Windward handicap track
-    port:      {latitude: -33.816300, longitude: 151.273680}
-    starboard: {latitude: -33.818000, longitude: 151.273680}
-    handicapWidthM: 80
-    notes: >
-      Runs up the course axis from below the windward line to above it. A handicap
-      line: never crossed itself, each boat's own line is placed along it by its TCF.
 
 courses:
   windward-leeward:
     name: "Windward leeward course "
+    public: true
     notes: >
       The base case. wiki/course-2lap-wl.svg draws it.
     variants:
-      two-laps:
+      2-laps:
         name: Two laps
         template: true
         sequence:
@@ -70,14 +57,14 @@ courses:
           - {line: leeward, cross: reverse}
           - {line: windward, cross: forward}
           - {line: leeward, cross: reverse}
-      one-lap:
+      1-lap:
         name: One lap
         template: true
         sequence:
           - {line: leeward, cross: forward}
           - {line: windward, cross: forward}
           - {line: leeward, cross: reverse}
-      three-laps:
+      3-laps:
         name: Three laps
         template: true
         sequence:
@@ -90,6 +77,7 @@ courses:
           - {line: leeward, cross: forward}
   downwind-gate:
     name: Downwind gate
+    public: true
     notes: >
       As above, but the windward mark is a gate and the boat picks a side. The leg into a
       gate is measured to the midpoint between its alternatives, so the course length does
@@ -133,16 +121,5 @@ courses:
           - {line: leeward, cross: forward}
           - {line: windward, cross: forward}
           - {line: leeward, cross: reverse}
-  handicap:
-    name: Handicapped by distance
-    notes: >
-      One lap round a windward mark handicapped by distance, 3. in the header's terms:
-      every boat starts and finishes together, and each rounds its own line, placed up the
-      windward track by its TCF, so the first boat home wins on handicap.
-    variants:
-      one-lap:
-        name: One lap
-        sequence:
-          - {line: leeward, cross: forward}
-          - {line: windward-track, cross: forward}
-          - {line: leeward, cross: reverse}
+
+races: {}

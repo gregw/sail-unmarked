@@ -1,0 +1,148 @@
+# series
+#
+# One file per club and series, and THE PATH IS THE IDENTITY: this file is filed
+# under clubs/myc.org.au/ and named series, so its club is "myc.org.au" and its series is "series".
+# Nothing here is resolved from any other file, so it can be read, diffed and
+# handed to another club whole.
+
+name: Novity courses
+datum: WGS84
+
+# Detection tuning for this series. Every number is a default set against data
+# that does not exist yet — they are configuration so they can be tuned against
+# real logged tracks from these waters rather than argued about.
+defaults:
+  confirmFixes: 3          # N in the 3-and-3 rule
+  accuracyBandM: null      # how far over one far-side fix must be, or null for half its accuracy
+  qc:
+    minSatellites: 4       # receiver-metadata pre-filter: necessary, not sufficient
+    maxAccuracyM: 25
+    maxSpeedKn: 40         # the kinematic gate — the primary defence against flyers
+
+# ---------------------------------------------------------------------------------
+# Points. Surveyed once and referred to by id, so a correction is one edit and two
+# lines that meet at a mark stay together.
+# ---------------------------------------------------------------------------------
+points:
+  port:
+    latitude: -33.826680
+    longitude: 151.277397
+  stb:
+    latitude: -33.826635
+    longitude: 151.279587
+
+# ---------------------------------------------------------------------------------
+# Lines. Two ends, named port and starboard: a FORWARD crossing leaves the port end
+# to port and the starboard end to starboard, and a REVERSE crossing does the
+# opposite. The names are relative to a forward crossing, so a line crossed both
+# ways is forward once and reverse once.
+#
+# An end with `infinite: true` is a BEARING, NOT A PLACE: the line runs out through
+# that point and keeps going, so the point says which way the line goes and not
+# where it stops. That is why only a finite end can be missed.
+# ---------------------------------------------------------------------------------
+lines:
+  line:
+    port:      {latitude: -33.821703, longitude: 151.283430}
+    starboard: {latitude: -33.821739, longitude: 151.277309}
+  end-on:
+    port:      {latitude: -33.827282, longitude: 151.281589}
+    starboard: {latitude: -33.826060, longitude: 151.281579}
+  short-perp:
+    port:      {latitude: -33.826680, longitude: 151.280935}
+    starboard: {latitude: -33.826680, longitude: 151.280730}
+  passing:
+    port:      {latitude: -33.823670, longitude: 151.278531}
+    starboard: {latitude: -33.825243, longitude: 151.278501}
+  perp:
+    name: Perpendicular
+    port:      {latitude: -33.826626, longitude: 151.283305}
+    starboard: {latitude: -33.826626, longitude: 151.282181}
+  short-end:
+    port:      {latitude: -33.826725, longitude: 151.280171}
+    starboard: {latitude: -33.826644, longitude: 151.280169}
+  start:
+    port:      {latitude: -33.815649, longitude: 151.269019}
+    starboard: {latitude: -33.815658, longitude: 151.267932}
+  zigzg:
+    port:      {latitude: -33.816223, longitude: 151.268468}
+    starboard: {latitude: -33.818308, longitude: 151.268456}
+  tiny:
+    port:      {latitude: -33.818604, longitude: 151.268840}
+    starboard: {latitude: -33.818604, longitude: 151.268797}
+  loop:
+    port:      {latitude: -33.818963, longitude: 151.269897}
+    starboard: {latitude: -33.818254, longitude: 151.269885}
+  dilemma-left:
+    port:      {latitude: -33.818227, longitude: 151.270757}
+    starboard: {latitude: -33.816035, longitude: 151.270048}
+  dilemma-right:
+    port:      {latitude: -33.818236, longitude: 151.271249}
+    starboard: {latitude: -33.816062, longitude: 151.272042}
+  finish:
+    port:      {latitude: -33.815667, longitude: 151.271462}
+    starboard: {latitude: -33.815667, longitude: 151.270651}
+  sub-optimal:
+    port:      {latitude: -33.818460, longitude: 151.271646}
+    starboard: {latitude: -33.819170, longitude: 151.270241}
+
+# ---------------------------------------------------------------------------------
+# Courses. A sequence of steps; THE FIRST STEP IS THE START AND THE LAST IS THE
+# FINISH, so there are no roles to write down and nothing that can disagree with the
+# order. The letters on a course diagram (S, 1, 2, … F) are derived from position.
+#
+# A course with several designs writes them under `variants:`; one with a single
+# design writes its `sequence:` directly.
+# ---------------------------------------------------------------------------------
+courses:
+  crossing-types:
+    name: Test Crossing types
+    public: true
+    notes: >
+      Test the various ways a line can be approached and crossed
+    variants:
+      all-fixed:
+        name: all boats fixed lines
+        sequence:
+          - {line: line, cross: forward}
+          - {line: perp, cross: forward}
+          - {line: line, cross: reverse}
+          - {line: end-on, cross: forward}
+          - {line: line, cross: forward}
+          - {line: short-perp, cross: forward}
+          - {line: line, cross: reverse}
+          - {line: short-end, cross: forward}
+          - {line: line, cross: forward}
+          - {point: stb, cross: reverse}
+          - {line: passing, cross: reverse}
+          - {line: line, cross: reverse}
+          - {point: port, cross: forward}
+          - {line: passing, cross: reverse}
+          - {line: line, cross: reverse}
+  sail-cross:
+    name: Sail X-cross
+    public: true
+    variants:
+      all:
+        sequence:
+          - {line: start, cross: forward}
+          - {line: zigzg, cross: forward}
+          - {line: zigzg, cross: forward}
+          - {line: zigzg, cross: forward}
+          - {line: zigzg, cross: forward}
+          - {line: zigzg, cross: forward}
+          - {line: tiny, cross: forward}
+          - {line: loop, cross: forward}
+          - {line: loop, cross: forward}
+          - {line: loop, cross: forward}
+          - {line: loop, cross: forward}
+          - {line: sub-optimal, cross: forward}
+          - {line: dilemma-left, cross: forward}
+          - {line: dilemma-right, cross: reverse}
+          - {line: dilemma-left, cross: forward}
+          - {line: dilemma-right, cross: reverse}
+          - {line: dilemma-left, cross: forward}
+          - {line: dilemma-right, cross: reverse}
+          - {line: finish, cross: reverse}
+
+races: {}

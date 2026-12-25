@@ -28,7 +28,7 @@ notes: >
 # tracks from these waters rather than argued about.
 defaults:
   confirmFixes: 3          # N in the 3-and-3 rule
-  accuracyBandM: null      # how far over one far-side fix must be, or null for half its stated accuracy
+  accuracyBandM: null      # fixed half-width, or null to use each fix's stated accuracy
   qc:
     minSatellites: 4       # receiver-metadata pre-filter: necessary, not sufficient
     maxAccuracyM: 25
@@ -54,12 +54,15 @@ points:
     longitude: 151.273347
   middle-head:
     name: middle head
-    latitude: -33.824928
-    longitude: 151.267575
+    latitude: -33.825377
+    longitude: 151.267497
   steel-point:
     name: Steel Point
     latitude: -33.851518
     longitude: 151.264877
+  channel-mark:
+    latitude: -33.833327
+    longitude: 151.276947
 
 # ---------------------------------------------------------------------------------
 # Lines. Two ends, named port and starboard: a FORWARD crossing leaves the port end to
@@ -77,10 +80,10 @@ points:
 # start line appears in every course a club sails.
 # ---------------------------------------------------------------------------------
 lines:
-  manly-cove:
-    name: Manly Cove start/finish line
-    port:      {latitude: -33.803171, longitude: 151.280950}
-    starboard: {latitude: -33.802722, longitude: 151.277508}
+  reef-start:
+    name: Reef Beach Start
+    port:      {latitude: -33.803953, longitude: 151.275336}
+    starboard: {latitude: -33.805516, longitude: 151.276694}
     notes: >
       Runs 090/270 between two shore points, spanning the cove. Crossed southbound to start
       and northbound to finish. Both ends on shore, so there is no near-end crossing to
@@ -88,22 +91,16 @@ lines:
   sowpigs-east:
     name: Sow and Pigs, east
     port:      {at: sow-and-pigs}
-    starboard: {latitude: -33.837028, longitude: 151.273559, infinite: true}
+    starboard: {latitude: -33.836930, longitude: 151.277264, infinite: true}
     notes: >
       Half-infinite, running 090 from the reef. Required crossing southbound.
   shark-south:
     name: Shark Island, south
     port:      {at: shark-island}
-    starboard: {latitude: -33.862127, longitude: 151.259995, infinite: true}
+    starboard: {latitude: -33.862693, longitude: 151.258346, infinite: true}
     notes: >
       Half-infinite, running 180 from the island; shore-limited in practice, which is why it
       can be infinite without being crossable at the far end. Crossed westbound.
-  obelisk:
-    name: Obelisk Bay line
-    port:      {latitude: -33.835528, longitude: 151.260729}
-    starboard: {latitude: -33.829644, longitude: 151.263984}
-    notes: >
-      Finite, 100 m, parallel to the coast. Crossed northbound.
   sowpigs-south:
     name: Sow and Pigs, south
     port:      {at: sow-and-pigs}
@@ -116,28 +113,105 @@ lines:
     port:      {latitude: -33.858660, longitude: 151.253058, infinite: true}
     starboard: {at: shark-island}
   vaucluse:
-    port:      {latitude: -33.847790, longitude: 151.269460}
-    starboard: {latitude: -33.841125, longitude: 151.277783}
-  grotto:
-    name: Grotto
+    port:      {latitude: -33.844799, longitude: 151.272004}
+    starboard: {latitude: -33.845571, longitude: 151.274483}
+  grotto-point:
+    name: Grotto Point
     port:      {latitude: -33.817652, longitude: 151.262347}
-    starboard: {latitude: -33.824596, longitude: 151.265287}
+    starboard: {latitude: -33.824389, longitude: 151.264440}
   bombora:
     name: Bombora passing
     port:      {at: bombora}
-    starboard: {latitude: -33.816933, longitude: 151.278725, infinite: true}
+    starboard: {latitude: -33.816223, longitude: 151.275927, infinite: true}
   middle-head:
     name: Middle Head passing
     port:      {at: middle-head}
-    starboard: {latitude: -33.824713, longitude: 151.273536, infinite: true}
+    starboard: {latitude: -33.822718, longitude: 151.273117, infinite: true}
   steel-point:
     name: Steel Point
     port:      {at: steel-point}
-    starboard: {latitude: -33.849479, longitude: 151.260162, infinite: true}
+    starboard: {latitude: -33.848437, longitude: 151.256330, infinite: true}
   hunters:
     name: Hunters Bay
     port:      {latitude: -33.826060, longitude: 151.257093}
     starboard: {latitude: -33.818730, longitude: 151.253400}
+  kirribilli:
+    port:      {latitude: -33.850018, longitude: 151.222919}
+    starboard: {latitude: -33.850997, longitude: 151.226032}
+  bradleys:
+    name: Bradleys Head
+    port:      {latitude: -33.860447, longitude: 151.246687, infinite: true}
+    starboard: {latitude: -33.852982, longitude: 151.246597}
+  eastern:
+    name: Eastern Channel
+    port:      {latitude: -33.841969, longitude: 151.276521, infinite: true}
+    starboard: {latitude: -33.841807, longitude: 151.271808}
+  western:
+    name: Western Channel
+    port:      {latitude: -33.839077, longitude: 151.260474, infinite: true}
+    starboard: {latitude: -33.840487, longitude: 151.264298}
+  north-head:
+    name: North Head
+    port:      {latitude: -33.830462, longitude: 151.306251, infinite: true}
+    starboard: {latitude: -33.823248, longitude: 151.299684}
+  long-reef:
+    name: Long Reef Variable
+    port:      {latitude: -33.694098, longitude: 151.372657}
+    starboard: {latitude: -33.763268, longitude: 151.344635}
+    handicapWidthM: 492
+  bondi:
+    name: Bondi Variable
+    port:      {latitude: -34.016538, longitude: 151.318371}
+    starboard: {latitude: -33.902928, longitude: 151.311476}
+    handicapWidthM: 484
+  macquarie:
+    name: Macquarie Light
+    port:      {latitude: -33.850791, longitude: 151.304040, infinite: true}
+    starboard: {latitude: -33.853962, longitude: 151.285228}
+  hornby:
+    name: Hornby Light
+    port:      {latitude: -33.826743, longitude: 151.281014, infinite: true}
+    starboard: {latitude: -33.833624, longitude: 151.281022}
+  port-jackson-v:
+    name: Port Jackson Variable
+    port:      {latitude: -33.852605, longitude: 151.251075}
+    starboard: {latitude: -33.840226, longitude: 151.269016}
+    handicapWidthM: 250
+  grotto-v:
+    name: Grotto Variable
+    port:      {latitude: -33.823293, longitude: 151.254532}
+    starboard: {latitude: -33.821227, longitude: 151.266083}
+    handicapWidthM: 250
+  manly-cove:
+    name: Manly Cove
+    port:      {latitude: -33.801294, longitude: 151.279542}
+    starboard: {latitude: -33.802066, longitude: 151.280463}
+  flagstaff-v:
+    name: Flaggstaff Variable
+    port:      {latitude: -33.820284, longitude: 151.285484}
+    starboard: {latitude: -33.823617, longitude: 151.276696}
+    handicapWidthM: 250
+  obelisk:
+    name: Obelisk
+    port:      {latitude: -33.834863, longitude: 151.265039}
+    starboard: {latitude: -33.831288, longitude: 151.265158}
+  old-mans-hat:
+    name: Old Mans Hat
+    port:      {latitude: -33.823922, longitude: 151.286289}
+    starboard: {latitude: -33.822107, longitude: 151.286247}
+  longitude:
+    name: Sydney Longitude
+    port:      {latitude: -33.825925, longitude: 151.482140}
+    starboard: {latitude: -33.826680, longitude: 151.340932}
+    handicapWidthM: 20000
+  reef-finish:
+    name: Reef Beach Finish
+    port:      {latitude: -33.806234, longitude: 151.275752}
+    starboard: {latitude: -33.805210, longitude: 151.277974}
+  quarantine:
+    name: Quarantine
+    port:      {latitude: -33.815056, longitude: 151.284254}
+    starboard: {latitude: -33.812675, longitude: 151.282847}
 
 # ---------------------------------------------------------------------------------
 # Courses. A sequence of steps; THE FIRST STEP IS THE START AND THE LAST IS THE
@@ -150,41 +224,6 @@ lines:
 # of record rather than of geometry.
 # ---------------------------------------------------------------------------------
 courses:
-  manly-to-shark:
-    name: Manly Cove to Shark Island
-    notes: >
-      Crossing senses are inferred from the course order and are UNVERIFIED. Once the points
-      are surveyed, check each one against the geometry before racing it.
-    variants:
-      div-1:
-        name: Div 1
-        sequence:
-          - line: manly-cove
-            cross: forward
-            notes: >
-              Start. Southbound out of the cove.
-          - line: sowpigs-east
-            cross: reverse
-            notes: >
-              Southbound.
-          - line: sowpigs-south
-            cross: reverse
-            notes: >
-              Eastbound.
-          - line: obelisk
-            cross: reverse
-            notes: >
-              Northbound.
-          - {line: sowpigs-east, cross: reverse}
-          - line: shark-south
-            cross: reverse
-            notes: >
-              Westbound.
-          - {line: shark-west, cross: forward}
-          - line: manly-cove
-            cross: reverse
-            notes: >
-              Finish. Northbound into the cove.
   harbour-cycle:
     name: Sydney Harbour Cycle
     public: true
@@ -193,15 +232,129 @@ courses:
         name: All boats circuit
         closed: true
         sequence:
-          - {line: manly-cove, cross: forward, entry: true}
-          - {line: middle-head, cross: reverse}
-          - {line: obelisk, cross: reverse}
-          - {line: steel-point, cross: forward}
-          - {line: shark-south, cross: reverse}
-          - {line: shark-west, cross: forward, entry: true}
-          - {line: steel-point, cross: reverse}
+          - {line: reef-start, cross: forward, entry: true}
+          - {line: manly-cove, cross: forward}
+          - {line: shark-south, cross: reverse, entry: true}
+          - {line: kirribilli, cross: forward, entry: true}
+          - {line: bradleys, cross: reverse, entry: true}
           - {line: vaucluse, cross: forward, entry: true}
           - {line: middle-head, cross: forward}
           - {line: hunters, cross: reverse}
-          - {line: grotto, cross: forward, entry: true}
+          - {line: grotto-point, cross: forward, entry: true}
           - {line: bombora, cross: forward}
+  offshore-dcf:
+    name: Distance Corrected Offshore
+    public: true
+    variants:
+      div-all:
+        name: All Divisions
+        tcfMid: 1.2
+        sequence:
+          - {line: sowpigs-east, cross: forward}
+          - {point: channel-mark, cross: reverse}
+          - {line: hornby, cross: forward}
+          - {line: north-head, cross: reverse}
+          - {line: long-reef, cross: forward}
+          - {line: bondi, cross: forward}
+          - {line: hornby, cross: reverse}
+          - {line: sowpigs-east, cross: reverse}
+  inshore-dcf:
+    name: Inshore Distance Corrected
+    public: true
+    variants:
+      div-all-ne:
+        name: All Division NE
+        tcfMid: 1.05
+        sequence:
+          - {line: reef-start, cross: forward}
+          - {line: manly-cove, cross: forward}
+          - {line: bombora, cross: reverse}
+          - {line: grotto-v, cross: forward}
+          - {line: middle-head, cross: reverse}
+          - {line: sowpigs-east, cross: reverse}
+          - {line: port-jackson-v, cross: forward}
+          - {line: sowpigs-east, cross: forward}
+          - {line: obelisk, cross: forward}
+          - {line: flagstaff-v, cross: forward}
+          - {line: grotto-v, cross: forward}
+          - {line: bombora, cross: forward}
+          - {line: reef-start, cross: forward}
+      div-all-ne-short:
+        tcfMid: 1
+        sequence:
+          - {line: reef-start, cross: forward}
+          - {line: manly-cove, cross: forward}
+          - {line: bombora, cross: reverse}
+          - {line: grotto-v, cross: forward}
+          - {line: middle-head, cross: reverse}
+          - {line: obelisk, cross: forward}
+          - {line: flagstaff-v, cross: forward}
+          - {line: grotto-v, cross: forward}
+          - {line: bombora, cross: forward}
+          - {line: reef-start, cross: forward}
+  inshore:
+    name: Inshore courses
+    public: true
+    variants:
+      div-1-ne:
+        name: Div 1 NE
+        sequence:
+          - {line: reef-start, cross: forward}
+          - {line: manly-cove, cross: forward}
+          - {line: bombora, cross: reverse}
+          - {line: hunters, cross: forward}
+          - {line: middle-head, cross: reverse}
+          - {line: sowpigs-east, cross: reverse}
+          - {line: bradleys, cross: forward}
+          - {line: sowpigs-east, cross: forward}
+          - {line: obelisk, cross: forward}
+          - {line: old-mans-hat, cross: reverse}
+          - {line: reef-finish, cross: forward}
+      div-2-ne:
+        name: Div 2 NE
+        sequence:
+          - {line: reef-start, cross: forward}
+          - {line: manly-cove, cross: forward}
+          - {line: bombora, cross: reverse}
+          - {line: grotto-point, cross: forward}
+          - {line: middle-head, cross: reverse}
+          - {line: sowpigs-east, cross: reverse}
+          - {line: steel-point, cross: forward}
+          - {line: sowpigs-east, cross: forward}
+          - {line: obelisk, cross: forward}
+          - {line: old-mans-hat, cross: forward}
+          - {line: reef-finish, cross: forward}
+      div-1-ne-short:
+        name: div 1 NE short
+        sequence:
+          - {line: reef-start, cross: forward}
+          - {line: manly-cove, cross: forward}
+          - {line: bombora, cross: reverse}
+          - {line: hunters, cross: forward}
+          - {line: quarantine, cross: reverse}
+          - {line: bombora, cross: forward}
+          - {line: reef-finish, cross: forward}
+      div-2-ne-short:
+        sequence:
+          - {line: reef-start, cross: forward}
+          - {line: manly-cove, cross: forward}
+          - {line: bombora, cross: reverse}
+          - {line: grotto-point, cross: forward}
+          - {line: quarantine, cross: reverse}
+          - {line: bombora, cross: forward}
+          - {line: reef-finish, cross: forward}
+  longitude-dcf:
+    name: Longitude
+    public: true
+    variants:
+      div-all:
+        name: All Divisions
+        tcfMid: 1.4
+        sequence:
+          - {line: sowpigs-east, cross: forward}
+          - {line: hornby, cross: forward}
+          - {line: longitude, cross: forward}
+          - {line: hornby, cross: reverse}
+          - {line: sowpigs-east, cross: reverse}
+
+races: {}
