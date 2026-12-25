@@ -24,9 +24,8 @@ const [prog] = await get('/api/programmes');
 H('tab-courses:click')();
 await settle();
 // The first course that is not ALREADY public, rather than simply the first. The fixture
-// is a copy of the real data/config, which is edited between runs and now has public
-// courses in it — a driver that assumed row zero was private was asserting something
-// about the fixture rather than about the editor, and said so by failing.
+// has public courses in it, and a driver that assumed row zero was private would be
+// asserting something about the fixture rather than about the editor.
 const already = new Set((await get('/api/public')).map((c) => c.course));
 const COURSE = optionsOf('course').find((id) => !already.has(id)) ?? optionsOf('course')[0];
 choose('course', COURSE);

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Start the server on a disposable copy of data/config, so a driver can edit freely and
-# never touch the real programme files. Prints nothing but the port it came up on.
+# Start the server on a disposable copy of the drivers' own sample config, tools/editor-drive/config,
+# so a driver can edit freely, and what it expects does not move when a club edits data/config.
+# Prints nothing but the port it came up on.
 set -u
 PORT="${UNMARKED_PORT:-8084}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -26,7 +27,7 @@ fi
 
 rm -rf "$LIVE"
 mkdir -p "$LIVE"
-cp -r "$ROOT/data/config" "$LIVE/"
+cp -r "$ROOT/tools/editor-drive/config" "$LIVE/"
 sed -i "s/port: 8083/port: $PORT/" "$LIVE/config/config.yaml"
 
 cd "$ROOT"

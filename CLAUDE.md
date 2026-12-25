@@ -48,7 +48,7 @@ mvn exec:java -Dunmarked-data=/path/to/data
 mvn test                                   # Java tests + every client/www/*-test.js spec
 node tools/run-js-tests.mjs                # just the JavaScript specs
 tools/editor-drive/run.sh                  # every page driven headlessly against a live server
-                                           # (port 8084, on a throwaway copy of data/config)
+                                           # (port 8084, on a throwaway copy of its own config/)
 ```
 
 **When changing code, compile and run `mvn test`, and `tools/editor-drive/run.sh` for anything a
@@ -93,7 +93,8 @@ unmarked/
     *-test.js / *-test.html             executable specs, in a browser and in mvn test
   tools/run-js-tests.mjs                the JS specs in the Maven build
   tools/editor-drive/                   the pages driven headlessly: dom.mjs is the DOM stub,
-                                        serve.sh the throwaway server, drive-*.mjs the drivers
+                                        serve.sh the throwaway server, config/ the sample
+                                        series they expect, drive-*.mjs the drivers
   src/main/java/org/mortbay/sailing/unmarked/
     model/                              records: Position, NamedPoint, LineEnd, Line, Direction,
                                         CourseStep, CourseVariant, Course, Race, Programme,
