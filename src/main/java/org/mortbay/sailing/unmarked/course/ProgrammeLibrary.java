@@ -251,8 +251,9 @@ public class ProgrammeLibrary
      * did it would be a migration across every record path and the ledger's own filename,
      * not a button in an editor.
      *
-     * <p>The caller must migrate the ledger, whose publication keys embed the series. This
-     * method returns only when the file has moved, so the ledger write can follow it.
+     * <p>The caller must migrate the ledger, whose publication keys embed the series, and the
+     * races' conduct, which is filed by it. This method returns only when the file has moved, so
+     * those writes can follow it.
      */
     public void rename(String club, String series, String newSeries) throws IOException
     {

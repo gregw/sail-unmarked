@@ -345,6 +345,55 @@ public class JsonStore
         }
     }
 
+    /**
+     * Follow a series rename: its races' conduct is found by the series, so what is left under
+     * the old name is a channel nobody can open again.
+     *
+     * <p>Conduct already under the new name belonged to an earlier series that was called that,
+     * and is set aside beside the race rather than overwritten: it is a record of real people's
+     * racing, and it is not this series'.
+     */
+    public void renameConduct(String club, String from, String to) throws IOException
+    {
+        Path source = conductDir.resolve(safe(club)).resolve(safe(from));
+        if (!Files.isDirectory(source))
+            return;
+        Files.createDirectories(conductDir.resolve(safe(club)).resolve(safe(to)));
+        List<Path> held;
+        try (Stream<Path> files = Files.list(source))
+        {
+            held = files.filter(f -> f.getFileName().toString().endsWith(".json")).sorted().toList();
+        }
+        for (Path file : held)
+        {
+            String race = file.getFileName().toString().replaceFirst("\\.json$", "");
+            Path target = conductFile(club, to, race);
+            if (Files.exists(target))
+            {
+                Path aside = target.resolveSibling(race + ".json.displaced-" + Instant.now().toEpochMilli());
+                Files.move(target, aside);
+                LOG.warn("Conduct already at {} was set aside as {}", target, aside.getFileName());
+            }
+            Optional<Map<String, Object>> document = conduct(club, from, race);
+            if (document.isEmpty())
+            {
+                // Unreadable, and reported by the read. It still goes where its series went.
+                Files.move(file, target);
+                continue;
+            }
+            document.get().put("series", to);
+            // Written before the old one goes, so a crash between leaves two copies, never none.
+            saveConduct(club, to, race, document.get());
+            Files.delete(file);
+        }
+        try (Stream<Path> left = Files.list(source))
+        {
+            if (left.findAny().isPresent())
+                return;
+        }
+        Files.delete(source);
+    }
+
     private Path conductFile(String club, String series, String race)
     {
         return conductDir.resolve(safe(club)).resolve(safe(series)).resolve(safe(race) + ".json");

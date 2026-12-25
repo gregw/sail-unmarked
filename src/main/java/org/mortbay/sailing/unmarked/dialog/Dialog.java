@@ -110,6 +110,8 @@ public class Dialog
 
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
     private final Map<String, Room> rooms = new ConcurrentHashMap<>();
+    /** Held while conduct is written or a series renamed, so neither sees the other half done. */
+    private final Object conductLock = new Object();
     private final AtomicLong counter = new AtomicLong();
 
     public Dialog(ProgrammeLibrary programmes, CourseLedger ledger, JsonStore store)
@@ -929,16 +931,44 @@ public class Dialog
 
     private void persist(Room room)
     {
-        try
+        // Locked against a rename, or a line said during one is written under the old name.
+        synchronized (conductLock)
         {
-            store.saveConduct(room.club, room.series, room.race.id(), room.document());
-            room.dirty = false;
+            try
+            {
+                store.saveConduct(room.club, room.series, room.race.id(), room.document());
+                room.dirty = false;
+            }
+            catch (IOException e)
+            {
+                // Not fatal: the conversation goes on in memory and the fleet notices nothing. A
+                // race that cannot be written down is still a race being run.
+                LOG.warn("Could not write conduct for {}", room.race.id(), e);
+            }
         }
-        catch (IOException e)
+    }
+
+    /**
+     * A SERIES WAS RENAMED: its races go on under the new name, the live ones with the boats in
+     * them and the rest on disk. The rooms move first, so a disk that refuses costs the file and
+     * not the conversation.
+     */
+    public void seriesRenamed(String club, String from, String to) throws IOException
+    {
+        synchronized (conductLock)
         {
-            // Not fatal: the conversation goes on in memory and the fleet notices nothing. A
-            // race that cannot be written down is still a race being run.
-            LOG.warn("Could not write conduct for {}", room.race.id(), e);
+            String prefix = club + "/" + from + "/";
+            for (String key : List.copyOf(rooms.keySet()))
+            {
+                if (!key.startsWith(prefix))
+                    continue;
+                Room room = rooms.remove(key);
+                room.series = to;
+                for (Session session : List.copyOf(room.boats()))
+                    session.series = to;
+                rooms.put(club + "/" + to + "/" + key.substring(prefix.length()), room);
+            }
+            store.renameConduct(club, from, to);
         }
     }
 
@@ -955,7 +985,8 @@ public class Dialog
     public class Room
     {
         public final String club;
-        public final String series;
+        /** Replaced when the series is renamed (`seriesRenamed`). */
+        public volatile String series;
         /** The race as last defined — replaced when the programme is saved (`sync`). */
         public volatile Race race;
         final List<Envelope> channel = new ArrayList<>();

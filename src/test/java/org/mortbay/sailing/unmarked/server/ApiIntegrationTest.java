@@ -29,6 +29,7 @@ public class ApiIntegrationTest
 
     private Server server;
     private String base;
+    private Path root;
     private final HttpClient client = HttpClient.newHttpClient();
 
     @BeforeEach
@@ -36,7 +37,8 @@ public class ApiIntegrationTest
     {
         // Config and programmes from the test fixtures; the store somewhere disposable.
         Path data = Paths.get("src/test/resources/testdata");
-        server = UnmarkedServer.start(new SplitRoot(data, store).root(), 0);
+        root = new SplitRoot(data, store).root();
+        server = UnmarkedServer.start(root, 0);
         base = "http://localhost:"
             + ((ServerConnector)server.getConnectors()[0]).getLocalPort();
     }
@@ -416,6 +418,51 @@ public class ApiIntegrationTest
 
         HttpResponse<String> gone = delete("/api/programmes/test.example/2027-twilight");
         assertThat(gone.body(), gone.statusCode(), is(200));
+    }
+
+    /**
+     * What a fleet was told in a race is found by its series, so a renamed series takes its races'
+     * conduct with it — in the room that is live, and on disk for the next start of the server.
+     */
+    @Test
+    public void aRenamedSeriesKeepsWhatWasSaidInItsRaces() throws Exception
+    {
+        HttpResponse<String> saved = client.send(
+            HttpRequest.newBuilder(URI.create(base + "/api/programmes/test.example/fixture"))
+                .PUT(HttpRequest.BodyPublishers.ofString("{\"races\":{\"race-1\":{\"id\":\"race-1\","
+                    + "\"name\":\"Race 1\",\"date\":\"2026-01-01\",\"divisions\":"
+                    + "{\"open\":{\"course\":\"up-and-back\"}}}}}")).build(),
+            HttpResponse.BodyHandlers.ofString());
+        assertThat(saved.body(), saved.statusCode(), is(200));
+        say("fixture", "before the rename");
+
+        HttpResponse<String> renamed = post("/api/programmes/test.example/fixture/rename",
+            "{\"series\":\"2027-twilight\"}");
+        assertThat(renamed.body(), renamed.statusCode(), is(200));
+        assertThat("the live race keeps its channel",
+            channel("2027-twilight").contains("before the rename"), is(true));
+        say("2027-twilight", "after the rename");
+
+        server.stop();
+        server = UnmarkedServer.start(root, 0);
+        base = "http://localhost:" + ((ServerConnector)server.getConnectors()[0]).getLocalPort();
+        String restored = channel("2027-twilight");
+        assertThat(restored, restored.contains("before the rename"), is(true));
+        assertThat(restored, restored.contains("after the rename"), is(true));
+        assertThat("nothing is left under the old name",
+            java.nio.file.Files.exists(root.resolve("store/conduct/test.example/fixture")), is(false));
+    }
+
+    private void say(String series, String text) throws Exception
+    {
+        HttpResponse<String> said = post("/api/conduct/test.example/" + series + "/race-1",
+            "{\"type\":\"say\",\"body\":{\"text\":\"" + text + "\"}}");
+        assertThat(said.body(), said.statusCode(), is(200));
+    }
+
+    private String channel(String series) throws Exception
+    {
+        return get("/api/conduct/test.example/" + series + "/race-1").get("channel").toString();
     }
 
     @Test

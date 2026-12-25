@@ -58,7 +58,7 @@ import org.slf4j.LoggerFactory;
  *   GET  /api/programmes/{club}/{series}/courses/{id}    every variant, with leg lengths
  *   PUT  /api/programmes/{club}/{series}                 the editor saves the whole programme
  *   POST /api/programmes                                 create a series, empty or cloned
- *   POST /api/programmes/{club}/{series}/rename          rename a series (ledger and all), or retitle it
+ *   POST /api/programmes/{club}/{series}/rename          rename a series (ledger, conduct), or retitle
  *   DEL  /api/programmes/{club}/{series}                 retire a series; snapshots stay
  *
  *   GET  /api/lifecycle/{club}/{series}                  every variant's state and snapshots
@@ -661,7 +661,7 @@ public class ApiServlet extends HttpServlet
     }
 
     /**
-     * Rename a series, and follow it into the ledger.
+     * Rename a series, and follow it into the ledger and its races' conduct.
      *
      * <p>The file move and the ledger migration are two writes and cannot be one, so the
      * order matters: the file moves first, because a ledger pointing at a series that does
@@ -695,6 +695,7 @@ public class ApiServlet extends HttpServlet
             {
                 programmes.rename(club, series, to);
                 ledger.renameSeries(club, series, to);
+                dialog.seriesRenamed(club, series, to);
             }
             else
             {

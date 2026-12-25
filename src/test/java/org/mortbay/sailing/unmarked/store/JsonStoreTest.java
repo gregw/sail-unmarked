@@ -7,6 +7,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -294,6 +295,30 @@ public class JsonStoreTest
 
         assertThat(store.day("test.example", "up-and-back", DAY), hasSize(1));
         assertThat(store.loadErrors(), hasSize(1));
+    }
+
+    @Test
+    public void aRenamedSeriesNeverOverwritesConductAlreadyUnderItsNewName(@TempDir Path root)
+        throws Exception
+    {
+        JsonStore store = new JsonStore(root);
+        store.start();
+        store.saveConduct("test.example", "old", "race-1", Map.of("series", "old", "said", "ours"));
+        store.saveConduct("test.example", "new", "race-1", Map.of("series", "new", "said", "theirs"));
+        Files.writeString(root.resolve("store/conduct/test.example/old/race-2.json"), "{ not json");
+
+        store.renameConduct("test.example", "old", "new");
+
+        Map<String, Object> moved = store.conduct("test.example", "new", "race-1").orElseThrow();
+        assertThat(moved.get("said"), is("ours"));
+        assertThat("and it says which series it is of", moved.get("series"), is("new"));
+        Path dir = root.resolve("store/conduct/test.example/new");
+        assertTrue(Files.exists(dir.resolve("race-2.json")), "an unreadable file moves too");
+        try (var files = Files.list(dir))
+        {
+            Path aside = files.filter(f -> f.toString().contains(".displaced-")).findFirst().orElseThrow();
+            assertTrue(Files.readString(aside).contains("theirs"));
+        }
     }
 
     @Test
